@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,12 +63,11 @@ fun BreatheButton(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Air,
+
+                Icon(painter = painterResource(R.drawable.ic_breathe) ,
                     contentDescription = null,
                     modifier = Modifier.size(27.dp),
-                    tint = accentColor
-                )
+                    tint = accentColor)
             }
 
             Text(

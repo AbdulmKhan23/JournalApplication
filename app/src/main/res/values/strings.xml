@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">AI Journal</string>
+
+    <string name="google_web_client_id" translatable="false">
+140398611874-6ksipv39di1tmts91vphrp1hntgpk9k8.apps.googleusercontent.com
+    </string>
 </resources>

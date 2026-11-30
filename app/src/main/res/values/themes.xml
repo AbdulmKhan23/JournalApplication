@@ -3,5 +3,8 @@
     <style name="Theme.JournalApplication" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorBackground">@color/app_background</item><item name="android:statusBarColor">@color/app_background</item>
         <item name="android:navigationBarColor">@color/app_background</item>
+        <item name="android:windowSplashScreenBackground">@color/app_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
 </resources>

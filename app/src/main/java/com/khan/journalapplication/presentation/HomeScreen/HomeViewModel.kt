@@ -1,13 +1,16 @@
 package com.khan.journalapplication.presentation.HomeScreen
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khan.journalapplication.data.remote.DailyQuoteResponse
 import com.khan.journalapplication.data.remote.JournalApi
 import com.khan.journalapplication.model.Journal
 import com.khan.journalapplication.data.repository.JournalRepo
+import com.khan.journalapplication.offline.OfflineModePreferences
 import com.khan.journalapplication.util.NetworkMonitor
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -17,7 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: JournalRepo,
-    networkMonitor: NetworkMonitor
+    networkMonitor: NetworkMonitor,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
     val isOnline = networkMonitor.isOnline
 
@@ -29,6 +33,9 @@ class HomeViewModel @Inject constructor(
 
     private val _syncMessage = MutableStateFlow<String?>(null)
     val syncMessage: StateFlow<String?> = _syncMessage
+
+    private val _lastSyncTime = MutableStateFlow<Long?>(null)
+    val lastSyncTime: StateFlow<Long?> = _lastSyncTime
 
     init {
         viewModelScope.launch() {
@@ -42,7 +49,30 @@ class HomeViewModel @Inject constructor(
     fun updateJournal(journal: Journal) = viewModelScope.launch { repository.updateJournal(journal) }
     fun removeJournal(journal: Journal) = viewModelScope.launch { repository.deleteJournal(journal) }
 
+    /** Called by the Search screen's pull-to-refresh gesture. */
+    fun refreshDraftJournals() {
+        startDraftSync()
+    }
+
+    /** Called by the separate Sync option on the Profile screen. */
     fun syncDraftJournals() {
+        startDraftSync()
+    }
+
+    private fun startDraftSync() {
+        if (_isRefreshing.value) return
+
+        if (OfflineModePreferences.isEnabled(context)) {
+            _syncMessage.value =
+                "Turn off Offline Mode before syncing drafts."
+            return
+        }
+
+        if (!isOnline.value) {
+            _syncMessage.value =
+                "No internet connection. Your drafts will remain saved."
+            return
+        }
         if (_isRefreshing.value) return
 
         if (!isOnline.value) {
@@ -57,6 +87,10 @@ class HomeViewModel @Inject constructor(
 
             try {
                 val result = repository.syncDraftJournals()
+
+                if (result.synced > 0 || result.failed == 0) {
+                    _lastSyncTime.value = System.currentTimeMillis()
+                }
 
                 _syncMessage.value = when {
                     result.synced == 0 && result.failed == 0 ->

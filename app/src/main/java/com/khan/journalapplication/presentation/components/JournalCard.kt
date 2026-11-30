@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
@@ -33,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +55,7 @@ fun JournalCard(
 ) {
     val appBackground = colorResource(id = com.khan.journalapplication.R.color.app_background)
     val border = colorResource(id = com.khan.journalapplication.R.color.app_text)
+    val isReflection = journal.mood.equals("Reflection", ignoreCase = true)
 
     Card(
         colors = CardDefaults.cardColors(
@@ -71,18 +75,35 @@ fun JournalCard(
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
+                Row(
                     modifier = Modifier
                         .weight(1f)
                         .padding(8.dp),
-                    contentAlignment = Alignment.CenterStart
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Icon(
+                        painter = painterResource(
+                            id = if (isReflection) {
+                                com.khan.journalapplication.R.drawable.ic_reflect
+                            } else {
+                                com.khan.journalapplication.R.drawable.ic_journal
+                            }
+                        ),
+                        contentDescription = if (isReflection) {
+                            "Reflection"
+                        } else {
+                            "Journal"
+                        },
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(26.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = journal.title,
                         fontSize = 16.sp,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
+                        maxLines = if (isReflection) 2 else 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }

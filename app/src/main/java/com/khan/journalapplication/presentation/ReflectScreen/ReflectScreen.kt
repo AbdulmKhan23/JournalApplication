@@ -143,7 +143,7 @@ fun ReflectScreen(
                     Journal(
                         title = question,
                         content = answer.trim(),
-                        mood = "",
+                        mood = "Reflection",
                         supportiveMessage = "",
                         suggestions = emptyList()
                     )

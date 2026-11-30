@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,9 +41,9 @@ import com.khan.journalapplication.presentation.components.SuggestionsCard
 @Composable
 fun JournalScreen(
     isOnline: Boolean,
+    offlineModeEnabled: Boolean,
     onAddJournal: (Journal) -> Unit
 ) {
-
     val viewModel : JournalViewModel= hiltViewModel()
 
     var title by remember {
@@ -125,48 +124,76 @@ fun JournalScreen(
             //SAVE BUTTON
             Button(
                 onClick = {
-                    if (isOnline) {
-                        viewModel.saveJournal(
-                            title = title,
-                            content = content
-                        )
-                    } else {
-                        onAddJournal(
-                            Journal(
-                                title = title,
-                                content = content,
-                                mood = "Neutral",
-                                supportiveMessage = "",
-                                suggestions = emptyList(),
-                                isDraft = true
+                    when {
+                        // User intentionally enabled Offline Mode.
+                        // Save permanently without AI analysis.
+                        offlineModeEnabled -> {
+                            onAddJournal(
+                                Journal(
+                                    title = title,
+                                    content = content,
+                                    mood = "",
+                                    supportiveMessage = "",
+                                    suggestions = emptyList(),
+                                    isDraft = false
+                                )
                             )
-                        )
+                        }
+
+                        // Internet is available and Offline Mode is disabled.
+                        isOnline -> {
+                            viewModel.saveJournal(
+                                title = title,
+                                content = content
+                            )
+                        }
+
+                        // Internet was lost unexpectedly.
+                        // Save as a draft so it can be analyzed later.
+                        else -> {
+                            onAddJournal(
+                                Journal(
+                                    title = title,
+                                    content = content,
+                                    mood = "",
+                                    supportiveMessage = "",
+                                    suggestions = emptyList(),
+                                    isDraft = true
+                                )
+                            )
+                        }
                     }
                 },
                 enabled = !isLoading &&
-                        canSave &&
-                        title.isNotBlank() &&
-                        content.isNotBlank(),
+                    canSave &&
+                    title.isNotBlank() &&
+                    content.isNotBlank(),
                 modifier = Modifier
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
                     .fillMaxWidth()
-                    .height(70.dp)
-                    .padding(12.dp),
+                    .height(58.dp),
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
+                    containerColor = colorResource(R.color.app_text),
+                    contentColor = colorResource(R.color.app_surface)
                 )
             ) {
-                if (isLoading && isOnline) {
+                if (
+                    isLoading &&
+                    isOnline &&
+                    !offlineModeEnabled
+                ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
+                        color = colorResource(R.color.app_surface),
                         strokeWidth = 2.dp
                     )
                 } else {
                     Text(
-                        text = if (isOnline) {
-                            "Save"
-                        } else {
-                            "Save as draft"
+                        text = when {
+                            offlineModeEnabled -> "Save entry"
+                            isOnline -> "Save"
+                            else -> "Save as draft"
                         }
                     )
                 }
@@ -174,9 +201,3 @@ fun JournalScreen(
         }
 }
 
-
-@Preview(showBackground = true)
-@Composable
-fun JournalScreenPreview(){
-    JournalScreen(isOnline = true, onAddJournal = {})
-}

@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -33,11 +34,11 @@ import com.khan.journalapplication.util.greeting
 
 @Composable
 fun HomeScreen(
-    journal:List<Journal>,
+    journal: List<Journal>,
+    offlineModeEnabled: Boolean,
     onBreatheClick: () -> Unit,
     onReflectClick: () -> Unit
-)
-{
+) {
     val appBackground = colorResource(id = R.color.app_background)
     val textColor = colorResource(id = R.color.app_text)
 
@@ -55,6 +56,19 @@ fun HomeScreen(
                 fontSize = 36.sp,
                 style = MaterialTheme.typography.headlineMedium
             )
+        if (offlineModeEnabled) {
+            Text(
+                text = "You are currently using offline mode",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(
+                    start = 8.dp,
+                    top = 4.dp,
+                    end = 8.dp
+                )
+            )
+        }
 
         Spacer(Modifier.height(24.dp))
 

@@ -20,6 +20,9 @@ class NetworkMonitor @Inject constructor(
     private val _isOnline = MutableStateFlow(checkConnection())
     val isOnline = _isOnline.asStateFlow()
 
+
+
+
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             _isOnline.value = checkConnection()

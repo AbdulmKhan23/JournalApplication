@@ -42,6 +42,11 @@ class JournalRepo @Inject constructor(
 
     //FASTAPI
     suspend fun analyzeJournal(entry: String): JournalResponse {
+        require(entry.length in MIN_JOURNAL_LENGTH..MAX_JOURNAL_LENGTH) {
+            "Journal entry must contain between $MIN_JOURNAL_LENGTH and " +
+                    "$MAX_JOURNAL_LENGTH characters."
+        }
+
         return journalApi.analyzeJournal(
             JournalRequest(entry)
         )
@@ -49,7 +54,9 @@ class JournalRepo @Inject constructor(
 
     suspend fun getReflectQuestion(): ReflectQuestionResponse {
         val previousQuestions =
-            reflectQuestionStore.getPreviousQuestions().toList()
+            reflectQuestionStore.getPreviousQuestions()
+                .toList()
+                .takeLast(MAX_EXCLUDED_QUESTIONS)
 
         val response = journalApi.getReflectQuestion(
             ReflectQuestionRequest(
@@ -60,6 +67,12 @@ class JournalRepo @Inject constructor(
         reflectQuestionStore.rememberQuestion(response.question)
 
         return response
+    }
+
+    private companion object {
+        const val MIN_JOURNAL_LENGTH = 5
+        const val MAX_JOURNAL_LENGTH = 10_000
+        const val MAX_EXCLUDED_QUESTIONS = 50
     }
 
     data class DraftSyncResult(

@@ -1,32 +1,17 @@
 package com.khan.journalapplication.navigation
 
-import androidx.compose.foundation.background
 import androidx.compose.ui.res.colorResource
 import com.khan.journalapplication.R
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,30 +20,27 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.khan.journalapplication.model.Journal
+import com.khan.journalapplication.offline.OfflineModePreferences
 import com.khan.journalapplication.presentation.BreatheScreen.BreatheScreen
 import com.khan.journalapplication.presentation.DetailScreen.DetailScreen
 import com.khan.journalapplication.presentation.HomeScreen.HomeScreen
 import com.khan.journalapplication.presentation.HomeScreen.HomeViewModel
 import com.khan.journalapplication.presentation.JournalScreen.JournalScreen
+import com.khan.journalapplication.presentation.ProfileScreen.ProfileScreen
 import com.khan.journalapplication.presentation.ReflectScreen.ReflectScreen
 import com.khan.journalapplication.presentation.SearchScreen.SearchScreen
 
 private enum class MainTab(val route: String, val label: String) {
-    Home("home", "Home",),
+    Home("home", "Home"),
     Search("search", "Search"),
+    Add("journal", "Add"),
     Profile("profile", "Profile")
 }
 
@@ -70,9 +52,17 @@ fun JournalNavGraph() {
     val isOnline by homeViewModel.isOnline.collectAsState()
     val isRefreshing by homeViewModel.isRefreshing.collectAsState()
     val syncMessage by homeViewModel.syncMessage.collectAsState()
+    val lastSyncTime by homeViewModel.lastSyncTime.collectAsState()
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.Home) }
     val appBackground = colorResource(id = R.color.app_background)
-    val fabColor = colorResource(id = com.khan.journalapplication.R.color.app_text)
+    val iconColor= colorResource(id = R.color.app_accent)
+    val context = LocalContext.current
+
+    var offlineModeEnabled by rememberSaveable {
+        mutableStateOf(
+            OfflineModePreferences.isEnabled(context)
+        )
+    }
 
     Scaffold(
         containerColor = appBackground,
@@ -80,15 +70,19 @@ fun JournalNavGraph() {
             NavigationBar(containerColor = appBackground){
                 MainTab.entries.forEach { tab ->
                     NavigationBarItem(
-                        selected = selectedTab == tab,
+                        selected = tab != MainTab.Add && selectedTab == tab,
                         onClick = {
-                            selectedTab = tab
-                            navController.navigate(tab.route) {
-                                popUpTo(navController.graph.startDestinationId) {
-                                    saveState = true
+                            if (tab == MainTab.Add) {
+                                navController.navigate(tab.route)
+                            } else {
+                                selectedTab = tab
+                                navController.navigate(tab.route) {
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         icon = {
@@ -96,15 +90,12 @@ fun JournalNavGraph() {
                                 imageVector = when (tab) {
                                     MainTab.Home -> Icons.Default.Home
                                     MainTab.Search -> Icons.Default.Search
+                                    MainTab.Add -> Icons.Default.Add
                                     MainTab.Profile -> Icons.Default.Person
                                 },
+                                tint = iconColor,
                                 contentDescription = tab.label
                             )
-                        },
-                        label = {
-                            Text(text = tab.label,
-                            fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold)
                         },
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = appBackground
@@ -120,40 +111,16 @@ fun JournalNavGraph() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(MainTab.Home.route) {
-                // Intentionally blank for now.
-
-
-                Box(modifier = Modifier
-                    .fillMaxSize()
-                    .background(appBackground))
-                {
-                    HomeScreen(
-                        journal = journals,
-                        onBreatheClick = {
-                            navController.navigate("breathe")
-                        },
-                        onReflectClick = {
-                            navController.navigate("reflect")
-                        }
-                    )
-                    FloatingActionButton(
-                        onClick = {
-                            navController.navigate("journal")
-                        },
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(start = 16.dp, end = 32.dp, top = 16.dp, bottom = 16.dp),
-                        containerColor = fabColor,
-                        shape = CircleShape,
-                        contentColor = colorResource(R.color.white)
-                    ){
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Add journal entry"
-                        )
+                HomeScreen(
+                    journal = journals,
+                    offlineModeEnabled = offlineModeEnabled,
+                    onBreatheClick = {
+                        navController.navigate("breathe")
+                    },
+                    onReflectClick = {
+                        navController.navigate("reflect")
                     }
-                }
-
+                )
             }
 
             composable(MainTab.Search.route) {
@@ -162,7 +129,7 @@ fun JournalNavGraph() {
                     isOnline = isOnline,
                     isRefreshing = isRefreshing,
                     syncMessage = syncMessage,
-                    onRefresh = homeViewModel::syncDraftJournals,
+                    onRefresh = homeViewModel::refreshDraftJournals,
                     onRemoveJournal = { journal ->
                         homeViewModel.removeJournal(journal)
                     },
@@ -173,18 +140,31 @@ fun JournalNavGraph() {
             }
 
             composable(MainTab.Profile.route) {
-                // Intentionally blank for now.
+                ProfileScreen(
+                    isOnline = isOnline,
+                    isSyncing = isRefreshing,
+                    lastSyncTime = lastSyncTime,
+                    onSync = homeViewModel::syncDraftJournals,
+                    offlineModeEnabled = offlineModeEnabled,
+                    onOfflineModeChange = { enabled ->
+                        OfflineModePreferences.setEnabled(context, enabled)
+                        offlineModeEnabled = enabled
+                    }
+                )
             }
 
             composable("journal") {
                 JournalScreen(
                     isOnline = isOnline,
+                    offlineModeEnabled = offlineModeEnabled,
                     onAddJournal = { journal ->
                         homeViewModel.addJournal(journal)
                         navController.popBackStack()
                     }
                 )
             }
+
+
 
             composable(
                 route = "details/{journalId}",

@@ -7,6 +7,23 @@ plugins {
     id("kotlin-parcelize")
 }
 
+val debugApiBaseUrl = providers.gradleProperty("JOURNAL_DEBUG_API_BASE_URL")
+    .orElse("https://journal-api-140398611874.asia-northeast1.run.app/")
+    .get()
+val releaseApiBaseUrl = providers.gradleProperty("JOURNAL_API_BASE_URL")
+    .orElse("https://journal-api-140398611874.asia-northeast1.run.app/")
+    .get()
+
+require(debugApiBaseUrl.endsWith("/")) {
+    "JOURNAL_DEBUG_API_BASE_URL must end with /."
+}
+require(releaseApiBaseUrl.startsWith("https://") && releaseApiBaseUrl.endsWith("/")) {
+    "JOURNAL_API_BASE_URL must be an HTTPS URL ending with /."
+}
+
+fun String.asBuildConfigString(): String =
+    "\"${replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
 
 android {
     namespace = "com.khan.journalapplication"
@@ -23,8 +40,21 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField(
+                "String",
+                "API_BASE_URL",
+                debugApiBaseUrl.asBuildConfigString()
+            )
+        }
         release {
+            buildConfigField(
+                "String",
+                "API_BASE_URL",
+                releaseApiBaseUrl.asBuildConfigString()
+            )
             isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -35,6 +65,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    //noinspection WrongGradleMethod
     kotlin {
         compilerOptions{
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
@@ -43,6 +74,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -63,6 +95,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(platform(libs.androidx.compose.bom))
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
@@ -72,6 +105,8 @@ dependencies {
     implementation (libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
     implementation (libs.androidx.room.ktx)
+    implementation("androidx.sqlite:sqlite:2.7.1")
+    implementation("net.zetetic:sqlcipher-android:4.20.0@aar")
 
     //Compose Navigation
     implementation (libs.androidx.navigation.compose)
@@ -87,4 +122,10 @@ dependencies {
     //Retrofit
     implementation (libs.retrofit)
     implementation (libs.converter.gson)
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
+
 }
