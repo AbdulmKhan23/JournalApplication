@@ -50,6 +50,9 @@ fun JournalInputText(
             }
         ),
         colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = colorResource(com.khan.journalapplication.R.color.app_text),
+            unfocusedTextColor = colorResource(com.khan.journalapplication.R.color.app_text),
+            cursorColor = colorResource(com.khan.journalapplication.R.color.app_text),
             focusedBorderColor = colorResource(com.khan.journalapplication.R.color.app_text),
             unfocusedBorderColor = colorResource(com.khan.journalapplication.R.color.app_text)
         ),
