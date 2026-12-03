@@ -11,6 +11,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.LocalTextStyle
@@ -33,6 +34,7 @@ fun JournalInputText(
 )
 {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val textColor = colorResource(com.khan.journalapplication.R.color.app_text)
     val labelContent: (@Composable () -> Unit)? = label?.let { value ->
         { Text(text = value) }
     }
@@ -60,6 +62,17 @@ fun JournalInputText(
             }
         ),
         colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = textColor,
+            unfocusedTextColor = textColor,
+            disabledTextColor = textColor,
+            errorTextColor = textColor,
+            cursorColor = textColor,
+            focusedLabelColor = textColor,
+            unfocusedLabelColor = textColor,
+            disabledLabelColor = textColor,
+            focusedPlaceholderColor = textColor.copy(alpha = 0.65f),
+            unfocusedPlaceholderColor = textColor.copy(alpha = 0.65f),
+            disabledPlaceholderColor = textColor.copy(alpha = 0.65f),
             focusedBorderColor = Color.Transparent,
             unfocusedBorderColor = Color.Transparent,
             disabledBorderColor = Color.Transparent,

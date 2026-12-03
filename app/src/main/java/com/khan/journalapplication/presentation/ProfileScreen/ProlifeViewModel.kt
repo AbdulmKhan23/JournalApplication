@@ -1,6 +1,10 @@
 package com.khan.journalapplication.presentation.ProfileScreen
 
 import android.app.Activity
+import android.util.Log
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khan.journalapplication.data.remote.GoogleAuthClient
@@ -12,6 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
 import javax.inject.Inject
 
 data class ProfileUiState(
@@ -76,9 +82,10 @@ class ProfileViewModel @Inject constructor(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
+                Log.e(TAG, "Google sign-in failed", error)
                 _uiState.update {
                     it.copy(
-                        errorMessage = "Google sign-in failed. Please try again."
+                        errorMessage = signInErrorMessage(error)
                     )
                 }
             } finally {
@@ -120,5 +127,38 @@ class ProfileViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun signInErrorMessage(error: Exception): String {
+        return when (error) {
+            is GetCredentialCancellationException -> {
+                if (error.message?.contains("Account reauth failed") == true) {
+                    "Your Google account needs verification. Sign in to it again in phone settings."
+                } else {
+                    "Google sign-in was cancelled."
+                }
+            }
+
+            is NoCredentialException ->
+                "No available Google account was found on this device."
+
+            is GetCredentialException ->
+                "Google Credential Manager failed (${error.type})."
+
+            is HttpException -> when (error.code()) {
+                401 -> "Google rejected this app's OAuth configuration."
+                500 -> "The sign-in server is not configured correctly."
+                else -> "The sign-in server returned error ${error.code()}."
+            }
+
+            is IOException ->
+                "Unable to reach the sign-in server. Check your connection."
+
+            else -> "Google sign-in failed. Please try again."
+        }
+    }
+
+    private companion object {
+        const val TAG = "ProfileViewModel"
     }
 }

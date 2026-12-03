@@ -100,6 +100,7 @@ fun JournalCard(
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = journal.title,
+                        color = border,
                         fontSize = 16.sp,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
@@ -134,6 +135,7 @@ fun JournalCard(
             ) {
                 Text(
                     text = journal.content,
+                    color = border,
                     fontSize = 16.sp,
                     textAlign = TextAlign.Left,
                     style = MaterialTheme.typography.bodyMedium,
@@ -156,6 +158,7 @@ fun JournalCard(
                 ) {
                     Text(
                         text = formatdate(journal.entryDate.time),
+                        color = border,
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 16.sp,
                         maxLines = 1,
