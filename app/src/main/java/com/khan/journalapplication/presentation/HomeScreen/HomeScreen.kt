@@ -35,6 +35,7 @@ import com.khan.journalapplication.util.greeting
 @Composable
 fun HomeScreen(
     journal: List<Journal>,
+    userName: String?,
     offlineModeEnabled: Boolean,
     onBreatheClick: () -> Unit,
     onReflectClick: () -> Unit
@@ -51,7 +52,7 @@ fun HomeScreen(
                 .padding(16.dp)
         ) {
             Text(modifier = Modifier.padding(8.dp),
-                text = greeting("Abdul"),
+                text = greeting(userName),
                 color = textColor,
                 fontSize = 36.sp,
                 style = MaterialTheme.typography.headlineMedium

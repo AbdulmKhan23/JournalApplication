@@ -44,8 +44,13 @@ class DailyQuoteViewModel @Inject constructor(
             val today = LocalDate.now().toString()
             val cachedDate = quotePreferences.getString(KEY_DATE, null)
             val cachedQuote = quotePreferences.getString(KEY_QUOTE, null)
+            val cacheVersion = quotePreferences.getInt(KEY_VERSION, 0)
 
-            if (cachedDate == today && !cachedQuote.isNullOrBlank()) {
+            if (
+                cacheVersion == QUOTE_CACHE_VERSION &&
+                cachedDate == today &&
+                !cachedQuote.isNullOrBlank()
+            ) {
                 _quote.value = DailyQuoteResponse(date = today, quote = cachedQuote)
                 return@launch
             }
@@ -59,6 +64,7 @@ class DailyQuoteViewModel @Inject constructor(
                 quotePreferences.edit()
                     .putString(KEY_DATE, dailyQuote.date)
                     .putString(KEY_QUOTE, dailyQuote.quote)
+                    .putInt(KEY_VERSION, QUOTE_CACHE_VERSION)
                     .apply()
             } catch (exception: Exception) {
                 _error.value = "Couldn't load today's quote."
@@ -71,5 +77,7 @@ class DailyQuoteViewModel @Inject constructor(
     private companion object {
         const val KEY_DATE = "date"
         const val KEY_QUOTE = "quote"
+        const val KEY_VERSION = "version"
+        const val QUOTE_CACHE_VERSION = 2
     }
 }

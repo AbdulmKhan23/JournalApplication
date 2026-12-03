@@ -36,6 +36,9 @@ class JournalViewModel @Inject constructor(
     private val _canSave = MutableStateFlow(true)
     val canSave: StateFlow<Boolean> = _canSave
 
+    private val _savedJournalId = MutableStateFlow<String?>(null)
+    val savedJournalId: StateFlow<String?> = _savedJournalId
+
 
     private var lastTitle = ""
     private var lastContent = ""
@@ -82,6 +85,7 @@ class JournalViewModel @Inject constructor(
                 )
 
                 repository.addJournal(journal)
+                _savedJournalId.value = journal.id
 
                 // Remember last analyzed text
                 lastTitle = title
@@ -102,6 +106,35 @@ class JournalViewModel @Inject constructor(
 
         }
 
+    }
+
+    fun saveWithoutAnalysis(
+        title: String,
+        content: String,
+        isDraft: Boolean
+    ) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+
+            try {
+                val journal = Journal(
+                    title = title,
+                    content = content,
+                    mood = "",
+                    supportiveMessage = "",
+                    suggestions = emptyList(),
+                    isDraft = isDraft
+                )
+
+                repository.addJournal(journal)
+                _savedJournalId.value = journal.id
+            } catch (exception: Exception) {
+                _error.value = exception.message ?: "Something went wrong."
+            } finally {
+                _isLoading.value = false
+            }
+        }
     }
 }
 

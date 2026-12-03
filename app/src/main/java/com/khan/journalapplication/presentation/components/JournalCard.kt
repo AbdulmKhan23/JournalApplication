@@ -62,7 +62,7 @@ fun JournalCard(
         containerColor = appBackground),
         modifier = modifier
             .padding(bottom = 4.dp, top = 4.dp)
-            .border(4.dp,  color = border, shape = RoundedCornerShape(10.dp) )
+            .border(2.dp,  color = border, shape = RoundedCornerShape(10.dp) )
             .clickable { onClick() }
     ) {
         Column(

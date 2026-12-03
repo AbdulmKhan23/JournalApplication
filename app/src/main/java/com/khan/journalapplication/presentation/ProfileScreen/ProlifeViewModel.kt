@@ -16,7 +16,7 @@ import javax.inject.Inject
 
 data class ProfileUiState(
     val user: SignedInUser? = null,
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val errorMessage: String? = null
 )
 
@@ -48,6 +48,10 @@ class ProfileViewModel @Inject constructor(
             } catch (_: Exception) {
                 // Keep the encrypted refresh token when the server
                 // is temporarily unreachable.
+            } finally {
+                _uiState.update {
+                    it.copy(isLoading = false)
+                }
             }
         }
     }

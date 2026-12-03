@@ -11,7 +11,7 @@ fun formatdate(time: Long): String{
     return format.format(date)
 }
 
-fun greeting(name: String, time: Long = System.currentTimeMillis()): String {
+fun greeting(name: String? = null, time: Long = System.currentTimeMillis()): String {
     val hour = java.util.Calendar.getInstance().apply {
         timeInMillis = time
     }.get(java.util.Calendar.HOUR_OF_DAY)
@@ -22,5 +22,14 @@ fun greeting(name: String, time: Long = System.currentTimeMillis()): String {
         else -> "Good evening"
     }
 
-    return "$greeting,\n$name"
+    val firstName = name
+        ?.trim()
+        ?.substringBefore(" ")
+        ?.takeIf { it.isNotEmpty() }
+
+    return if (firstName != null) {
+        "$greeting,\n$firstName"
+    } else {
+        greeting
+    }
 }

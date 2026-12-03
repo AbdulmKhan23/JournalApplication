@@ -7,13 +7,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
-import com.khan.journalapplication.model.Journal
+import androidx.compose.material3.LocalTextStyle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 
@@ -22,7 +22,10 @@ import com.khan.journalapplication.model.Journal
 fun JournalInputText(
     modifier: Modifier = Modifier,
     text:String,
-    label:String,
+    label: String? = null,
+    placeholder: String? = null,
+    textStyle: TextStyle = LocalTextStyle.current,
+    minLines: Int = 1,
     enabled: Boolean = true,
     readOnly: Boolean  = true,
     onTextChange:(String)->Unit,
@@ -30,6 +33,12 @@ fun JournalInputText(
 )
 {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val labelContent: (@Composable () -> Unit)? = label?.let { value ->
+        { Text(text = value) }
+    }
+    val placeholderContent: (@Composable () -> Unit)? = placeholder?.let { value ->
+        { Text(text = value, style = textStyle) }
+    }
 
 
     OutlinedTextField(
@@ -37,9 +46,10 @@ fun JournalInputText(
         onValueChange = onTextChange,
         enabled = enabled,
         readOnly = readOnly,
-        label = {
-            Text(text = label)
-        },
+        label = labelContent,
+        placeholder = placeholderContent,
+        textStyle = textStyle,
+        minLines = minLines,
         keyboardOptions = KeyboardOptions(
             imeAction = ImeAction.Done
         ),
@@ -50,8 +60,10 @@ fun JournalInputText(
             }
         ),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = colorResource(com.khan.journalapplication.R.color.app_text),
-            unfocusedBorderColor = colorResource(com.khan.journalapplication.R.color.app_text)
+            focusedBorderColor = Color.Transparent,
+            unfocusedBorderColor = Color.Transparent,
+            disabledBorderColor = Color.Transparent,
+            errorBorderColor = Color.Transparent
         ),
         modifier = modifier
     )

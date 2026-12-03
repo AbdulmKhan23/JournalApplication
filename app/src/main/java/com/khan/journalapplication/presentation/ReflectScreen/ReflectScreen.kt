@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,6 +48,8 @@ fun ReflectScreen(
     val question by viewModel.question.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    val remainingQuestionChanges by
+        viewModel.remainingQuestionChanges.collectAsState()
 
     var answer by remember(question) {
         mutableStateOf("")
@@ -117,12 +120,24 @@ fun ReflectScreen(
         ) {
             TextButton(
                 onClick = viewModel::getNewQuestion,
-                enabled = !isLoading
+                enabled = !isLoading && remainingQuestionChanges > 0
             ) {
-                Text(
-                    text = "Another question",
-                    color = accentColor
-                )
+                if (isLoading && question.isNotBlank()) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        color = accentColor,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        text = if (remainingQuestionChanges > 0) {
+                            "Another question ($remainingQuestionChanges)"
+                        } else {
+                            "No questions left"
+                        },
+                        color = accentColor
+                    )
+                }
             }
         }
 
